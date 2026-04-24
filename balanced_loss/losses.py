@@ -17,23 +17,7 @@ def focal_loss(logits, labels, alpha=None, gamma=2):
     Returns:
       focal_loss: A float32 scalar representing normalized total loss.
     """
-    bc_loss = F.binary_cross_entropy_with_logits(input=logits, target=labels, reduction="none")
-
-    if gamma == 0.0:
-        modulator = 1.0
-    else:
-        modulator = torch.exp(-gamma * labels * logits - gamma * torch.log(1 + torch.exp(-1.0 * logits)))
-
-    loss = modulator * bc_loss
-
-    if alpha is not None:
-        weighted_loss = alpha * loss
-        focal_loss = torch.sum(weighted_loss)
-    else:
-        focal_loss = torch.sum(loss)
-
-    focal_loss /= torch.sum(labels)
-    return focal_loss
+    pass
 
 
 class Loss(torch.nn.Module):
@@ -89,41 +73,4 @@ class Loss(torch.nn.Module):
         Returns:
             cb_loss: A float tensor representing class balanced loss
         """
-
-        batch_size = logits.size(0)
-        num_classes = logits.size(1)
-        labels_one_hot = F.one_hot(labels, num_classes).float()
-
-        if self.class_balanced:
-            effective_num = 1.0 - np.power(self.beta, self.samples_per_class)
-            # Avoid division by 0 error for test cases without all labels present.
-            if self.safe:
-                effective_num_classes = np.sum(effective_num != 0)
-                effective_num[effective_num == 0] = np.inf
-
-            else:
-                effective_num_classes = num_classes
-
-            weights = (1.0 - self.beta) / np.array(effective_num)
-            weights = weights / np.sum(weights) * effective_num_classes
-            weights = torch.tensor(weights, device=logits.device).float()
-
-            if self.loss_type != "cross_entropy":
-                weights = weights.unsqueeze(0)
-                weights = weights.repeat(batch_size, 1) * labels_one_hot
-                weights = weights.sum(1)
-                weights = weights.unsqueeze(1)
-                weights = weights.repeat(1, num_classes)
-        else:
-            weights = None
-
-        if self.loss_type == "focal_loss":
-            cb_loss = focal_loss(logits, labels_one_hot, alpha=weights, gamma=self.fl_gamma)
-        elif self.loss_type == "cross_entropy":
-            cb_loss = F.cross_entropy(input=logits, target=labels_one_hot, weight=weights)
-        elif self.loss_type == "binary_cross_entropy":
-            cb_loss = F.binary_cross_entropy_with_logits(input=logits, target=labels_one_hot, weight=weights)
-        elif self.loss_type == "softmax_binary_cross_entropy":
-            pred = logits.softmax(dim=1)
-            cb_loss = F.binary_cross_entropy(input=pred, target=labels_one_hot, weight=weights)
-        return cb_loss
+        pass
